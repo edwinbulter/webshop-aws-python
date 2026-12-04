@@ -7,6 +7,26 @@
 <h1 class="text-3xl font-extrabold mt-2 mb-1" data-testid="admin-customer-email">{{ customer.email }}</h1>
 <p class="text-sm text-gray-500 mb-6">Status: {{ customer.status }} &middot; sub: {{ customer.sub }}</p>
 
+{% if customer.status == "UNCONFIRMED" %}
+<div class="bg-white rounded-lg shadow p-6 mb-6 border-l-4 border-red-600" data-testid="admin-delete-customer">
+  <h2 class="text-xl font-bold mb-2">Niet-bevestigd account</h2>
+  <p class="text-sm text-gray-600 mb-4">
+    Deze registratie is nooit bevestigd. Je kunt het account verwijderen; dit kan niet ongedaan worden gemaakt.
+  </p>
+  <form method="post" action="/admin/customers/{{ customer.email }}/delete">
+    <input type="hidden" name="csrf_token" value="{{ current_user.csrf_token }}">
+    <label class="flex items-center gap-2 mb-4 text-sm">
+      <input type="checkbox" required data-testid="admin-delete-customer-confirm">
+      Ja, verwijder dit account definitief
+    </label>
+    <button type="submit" data-testid="admin-delete-customer-button"
+            class="bg-red-600 text-white rounded px-4 py-2 font-semibold hover:bg-red-700">
+      Account verwijderen
+    </button>
+  </form>
+</div>
+{% endif %}
+
 <div class="bg-white rounded-lg shadow p-6 mb-6">
   <h2 class="text-xl font-bold mb-3">Profiel</h2>
   {% if profile %}

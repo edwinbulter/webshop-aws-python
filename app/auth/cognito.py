@@ -111,7 +111,10 @@ def admin_delete_user(email: str) -> None:
     account. IAM-authorized (AdminDeleteUser), not token-authorized: the
     caller re-verifies the password via login() first (see
     app/routes/account.py::delete_account), this call itself does the
-    irreversible deletion."""
+    irreversible deletion. Also used by the admin backoffice to clean up
+    never-confirmed registrations (app/routes/admin.py::
+    delete_unconfirmed_customer) -- no password there; guarded by the admin
+    role plus a server-side UNCONFIRMED status check instead."""
     cognito_idp_client().admin_delete_user(UserPoolId=_user_pool_id(), Username=email)
 
 

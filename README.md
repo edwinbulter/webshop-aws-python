@@ -115,6 +115,8 @@ webshop-aws-python/
 ├── pyproject.toml + uv.lock    # dependencies, dev-tools en het gepinde uv-lockbestand
 ├── .python-version             # pint de Python-versie (3.13) die `uv` gebruikt
 ├── docs/owasp-top-10.md        # uitgebreide risico-uitleg per OWASP-categorie
+├── docs/release-notes.md       # overzicht van alle wijzigingen, nieuwste bovenaan
+├── docs/plans/                 # plan-documenten van grotere wijzigingen
 ├── .github/workflows/
 │   ├── tests.yml                # integratie + E2E tests, uitsluitend handmatig
 │   └── deploy.yml                # handmatige, code-only deploy naar AWS (OIDC, geen secrets)

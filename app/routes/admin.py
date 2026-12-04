@@ -203,3 +203,31 @@ def customer_detail(email: str):
     profile = single_table.get_user_profile(sub)
     orders = single_table.list_orders_for_customer(sub)
     return render_template("admin/customer_detail.html", customer=customer, profile=profile, orders=orders)
+
+
+@bp.post("/customers/<email>/delete")
+def delete_unconfirmed_customer(email: str):
+    """Cleanup of registrations that were never confirmed (typo'd e-mail,
+    abandoned sign-up). Deliberately limited to UNCONFIRMED accounts and
+    re-checked server-side -- hiding the button is not the guard. A confirmed
+    customer deletes their own account via account.delete_account (AVG Art. 17
+    flow with password re-verification); an admin does not get to do that for
+    them here."""
+    if not verify_csrf_token(request.form.get("csrf_token", "")):
+        abort(400)
+
+    customer = cognito.get_user(email)
+    if customer is None:
+        abort(404)
+
+    if customer["status"] != "UNCONFIRMED":
+        flash("Alleen niet-bevestigde accounts kunnen worden verwijderd.", "error")
+        return redirect(url_for("admin.customer_detail", email=email))
+
+    cognito.admin_delete_user(email)
+    # Defensive: an unconfirmed user can't log in, so can't have saved a
+    # profile -- but deleting a non-existent item is a harmless no-op.
+    single_table.delete_user_profile(customer["sub"])
+
+    flash(f"Account {email} is verwijderd.", "success")
+    return redirect(url_for("admin.customers"))
